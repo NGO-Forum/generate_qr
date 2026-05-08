@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NGOF QR Code Generator</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, #dbeafe, transparent 35%),
+                linear-gradient(135deg, #f8fafc, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e2e8f0;
+            border-radius: 26px;
+            padding: 32px;
+            box-shadow: 0 25px 70px rgba(15, 23, 42, 0.12);
+        }
+
+        .badge {
+            width: fit-content;
+            margin: 0 auto 14px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        h1 {
+            margin: 0;
+            text-align: center;
+            color: #0f172a;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin: 10px 0 26px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 15px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        button,
+        .download {
+            border: none;
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .generate {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .generate:hover {
+            background: #1d4ed8;
+        }
+
+        .clear {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .clear:hover {
+            background: #e2e8f0;
+        }
+
+        .qr-card {
+            display: none;
+            margin-top: 26px;
+            padding: 22px;
+            border-radius: 22px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            text-align: center;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            margin: 0 auto;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .download {
+            display: none;
+            margin-top: 16px;
+            background: #16a34a;
+            color: white;
+        }
+
+        .download:hover {
+            background: #15803d;
+        }
+
+        .message {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="badge">NGO Forum Cambodia</div>
+
+        <h1>QR Code Generator</h1>
+        <p class="subtitle">Create and download a QR code from any link.</p>
+
+        <label for="linkInput">Enter Link</label>
+        <input type="text" id="linkInput" placeholder="https://example.com" />
+
+        <label for="fileNameInput">File Name</label>
+        <input type="text" id="fileNameInput" value="" placeholder="Enter Name" />
+
+        <div class="buttons">
+            <button class="generate" onclick="generateQR()">Generate QR</button>
+            <button class="clear" onclick="clearQR()">Clear</button>
+        </div>
+
+        <div class="qr-card" id="qrCard">
+            <div id="qrcode"></div>
+
+            <a id="downloadBtn" class="download" download="NGOForum_QR.png">
+                Download PNG
+            </a>
+
+            <div class="message" id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        function generateQR() {
+            const linkInput = document.getElementById("linkInput");
+            const fileNameInput = document.getElementById("fileNameInput");
+            const qrBox = document.getElementById("qrcode");
+            const qrCard = document.getElementById("qrCard");
+            const downloadBtn = document.getElementById("downloadBtn");
+            const message = document.getElementById("message");
+
+            const link = linkInput.value.trim();
+            let fileName = fileNameInput.value.trim();
+
+            if (!link) {
+                alert("Please enter a link or text.");
+                return;
+            }
+
+            if (!fileName) {
+                fileName = "QRCode";
+            }
+
+            qrBox.innerHTML = "";
+
+            qrCard.style.display = "block";
+
+            new QRCode(qrBox, {
+                text: link,
+                width: 260,
+                height: 260,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            setTimeout(() => {
+
+                const oldCanvas = qrBox.querySelector("canvas");
+
+                // Create final canvas with padding/background
+                const finalCanvas = document.createElement("canvas");
+                const ctx = finalCanvas.getContext("2d");
+
+                const padding = 20;
+                const qrSize = oldCanvas.width;
+
+                finalCanvas.width = qrSize + padding * 2;
+                finalCanvas.height = qrSize + padding * 2;
+
+                // Background
+                ctx.fillStyle = "#f8fafc";
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+                // Rounded effect background
+                ctx.fillStyle = "#ffffff";
+                roundRect(
+                    ctx,
+                    5,
+                    5,
+                    finalCanvas.width - 10,
+                    finalCanvas.height - 10,
+                    24
+                );
+                ctx.fill();
+
+                // Draw QR
+                ctx.drawImage(oldCanvas, padding, padding);
+
+                // Convert to PNG
+                const imageUrl = finalCanvas.toDataURL("image/png");
+
+                downloadBtn.href = imageUrl;
+                downloadBtn.download = fileName + ".png";
+                downloadBtn.style.display = "inline-block";
+
+                message.textContent = "QR code generated successfully.";
+
+            }, 300);
+        }
+
+        function clearQR() {
+            document.getElementById("linkInput").value = "";
+            document.getElementById("qrcode").innerHTML = "";
+            document.getElementById("qrCard").style.display = "none";
+        }
+
+        // Rounded rectangle helper
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+
+            ctx.closePath();
+        }
+    </script>
+</body>
+
+</html>
