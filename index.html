@@ -207,18 +207,17 @@
 
     <script>
         function generateQR() {
-            const linkInput = document.getElementById("linkInput");
-            const fileNameInput = document.getElementById("fileNameInput");
+
+            const link = document.getElementById("linkInput").value.trim();
+            let fileName = document.getElementById("fileNameInput").value.trim();
+
             const qrBox = document.getElementById("qrcode");
             const qrCard = document.getElementById("qrCard");
             const downloadBtn = document.getElementById("downloadBtn");
             const message = document.getElementById("message");
 
-            const link = linkInput.value.trim();
-            let fileName = fileNameInput.value.trim();
-
             if (!link) {
-                alert("Please enter a link or text.");
+                alert("Please enter a link.");
                 return;
             }
 
@@ -227,62 +226,94 @@
             }
 
             qrBox.innerHTML = "";
-
             qrCard.style.display = "block";
 
             new QRCode(qrBox, {
                 text: link,
-                width: 260,
-                height: 260,
-                colorDark: "#0f172a",
+                width: 300,
+                height: 300,
+                colorDark: "#111827",
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.H
             });
 
             setTimeout(() => {
 
-                const oldCanvas = qrBox.querySelector("canvas");
+                const qrCanvas = qrBox.querySelector("canvas");
 
-                // Create final canvas with padding/background
-                const finalCanvas = document.createElement("canvas");
-                const ctx = finalCanvas.getContext("2d");
+                if (!qrCanvas) {
+                    alert("Unable to generate QR Code.");
+                    return;
+                }
 
-                const padding = 20;
-                const qrSize = oldCanvas.width;
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
 
-                finalCanvas.width = qrSize + padding * 2;
-                finalCanvas.height = qrSize + padding * 2;
+                canvas.width = 360;
+                canvas.height = 360;
 
                 // Background
-                ctx.fillStyle = "#f8fafc";
-                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
-
-                // Rounded effect background
                 ctx.fillStyle = "#ffffff";
-                roundRect(
-                    ctx,
-                    5,
-                    5,
-                    finalCanvas.width - 10,
-                    finalCanvas.height - 10,
-                    24
-                );
-                ctx.fill();
+                ctx.fillRect(0, 0, 360, 360);
 
                 // Draw QR
-                ctx.drawImage(oldCanvas, padding, padding);
+                ctx.drawImage(qrCanvas, 30, 30, 300, 300);
 
-                // Convert to PNG
-                const imageUrl = finalCanvas.toDataURL("image/png");
+                // =============================
+                // NGO Logo
+                // =============================
+                const logo = new Image();
 
-                downloadBtn.href = imageUrl;
-                downloadBtn.download = fileName + ".png";
-                downloadBtn.style.display = "inline-block";
+                logo.onload = function () {
 
-                message.textContent = "QR code generated successfully.";
+                    const size = 50;
+
+                    const x = (canvas.width - size) / 2;
+                    const y = (canvas.height - size) / 2;
+
+                    // White background behind logo
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(
+                        x + size / 2,
+                        y + size / 2,
+                        size / 2 + 8,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fillStyle = "#fff";
+                    ctx.fill();
+                    ctx.restore();
+
+                    // Draw logo
+                    ctx.drawImage(
+                        logo,
+                          // crop only the icon
+                        x, y,
+                        50, 40
+                    );
+
+                    // Show the new canvas instead of the original QR
+                    qrBox.innerHTML = "";
+                    qrBox.appendChild(canvas);
+
+                    // Download
+                    downloadBtn.href = canvas.toDataURL("image/png");
+                    downloadBtn.download = fileName + ".png";
+                    downloadBtn.style.display = "inline-block";
+
+                    message.textContent = "QR Code generated successfully.";
+                };
+
+                logo.onerror = function () {
+                    alert("logo.jpg not found.");
+                };
+
+                logo.src = "logo.jpg";
 
             }, 300);
         }
+
 
         function clearQR() {
             document.getElementById("linkInput").value = "";
